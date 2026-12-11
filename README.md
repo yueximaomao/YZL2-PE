@@ -2,7 +2,7 @@
 
 [![platform](https://img.shields.io/badge/platform-Android%208.0%2B%20%C2%B7%20Windows%2010%2F11-2F7BE5?style=flat-square)](../../releases/latest)
 [![Android](https://img.shields.io/badge/Android-1.1.0-3DDC84?style=flat-square&logo=android&logoColor=white)](../../releases/latest)
-[![Windows](https://img.shields.io/badge/Windows-1.2.0-0078D4?style=flat-square&logo=windows&logoColor=white)](../../releases/latest)
+[![Windows](https://img.shields.io/badge/Windows-1.2.0-0078D4?style=flat-square&logo=windows&logoColor=white)](../../releases/tag/v1.2.0)
 [![license](https://img.shields.io/badge/license-MIT-2F7BE5?style=flat-square)](LICENSE)
 
 > 把 Windows 上的 **YZL2**（WPF / .NET 10 的 Minecraft 启动器）变成两样能直接用的东西：
@@ -55,7 +55,7 @@
 
 > 两个包都**不含 Minecraft 游戏本体**，也不含任何 Mojang 资源文件。
 
-> Windows 端从 `v1.2.0` 起另有一个 **直修版**（`YZL2-PE-DirectPatch-1.2.0-win-x64.zip`）：反编译改全局异常处理后的单文件 exe，双击即用、不需要 `target.txt`。两条路线二选一，区别见 [windows/direct-patch.md](windows/direct-patch.md)。
+> Windows 端从 `v1.2.0` 起另有一个 **直修版**（[`YZL2-PE-DirectPatch-1.2.0-win-x64.zip`](../../releases/tag/v1.2.0)）：反编译改全局异常处理后的单文件 exe，双击即用、不需要 `target.txt`。两条路线二选一，区别见 [windows/direct-patch.md](windows/direct-patch.md)。
 
 ## 截图
 
@@ -97,7 +97,7 @@
 
 ### Windows · 直修版（1.2.0）
 
-1. 下载 **`YZL2-PE-DirectPatch-1.2.0-win-x64.zip`**，解压得到 `YZL2 PE联机版.exe`。
+1. 到 [v1.2.0](../../releases/tag/v1.2.0) 下载 **`YZL2-PE-DirectPatch-1.2.0-win-x64.zip`**，解压得到 `YZL2 PE联机版.exe`。
 2. 双击即可运行，**不需要** `target.txt`，也**不需要** `YZL2Hook.dll`——原程序的启动逻辑、界面、数据目录全部原样。
 3. 需要 **.NET 10 桌面运行时**（框架依赖单文件）。
 4. 想回退：换回原版 exe 即可，游戏数据在 `%AppData%\YZL2Launcher\`，不受影响。
