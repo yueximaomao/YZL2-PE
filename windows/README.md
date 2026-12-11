@@ -12,6 +12,10 @@ System.InvalidOperationException: “DependencyProperty.UnsetValue”不是属�
 
 本目录用**零侵入**的方式修掉它：不重打包、不改原文件、不反编译注入，只在目标进程启动时补一个资源键。
 
+> **两条路线，二选一**
+> - **Hook 方案**（本目录 `launcher/` + `hook/`）：不动原程序，需要 `YZL2Hook.dll` 与 `target.txt`。
+> - **直修版**（`v1.2.0` 起，见 [direct-patch.md](direct-patch.md)）：反编译改 `App.xaml.cs` 的全局异常处理后重发单文件 exe，双击即用，但已不是原文件。
+
 ## 组成
 
 | 文件 | 作用 |

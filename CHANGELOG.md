@@ -1,5 +1,17 @@
 # 更新日志
 
+## v1.2.0 — 2026-12-12
+
+Windows 端新增**直修版**：反编译原程序、改一处全局异常处理后重新发布单文件 exe。
+与 1.0.0 的 Startup Hook 方案并列，二选一，Android 端未变。
+
+### Windows 1.2.0（直修版）
+
+- 新增：`YZL2-PE-DirectPatch-1.2.0-win-x64.zip`，内含 `YZL2 PE联机版.exe`，双击即用，不需要 `target.txt` 与 `YZL2Hook.dll`。
+- 修复：冷启动首帧偶发的 `InvalidOperationException: "DependencyProperty.UnsetValue"不是属性"Background"的有效值` 弹窗——`YZL2\App.xaml.cs` 的全局异常处理里，消息含 `UnsetValue` 的异常改为只写日志，其余异常照旧弹窗。
+- 说明：界面、业务代码、版本号（1.0.0）与原程序一致；运行日志仍在 `logs\app.log`。
+- 文档：新增 `windows/direct-patch.md`（原理、校验值、与 Hook 方案的取舍）。
+
 ## v1.1.0 — 2026-11-22
 
 同时发布 Android 端与 Windows 端的首个公开版本。

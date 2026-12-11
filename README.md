@@ -2,7 +2,7 @@
 
 [![platform](https://img.shields.io/badge/platform-Android%208.0%2B%20%C2%B7%20Windows%2010%2F11-2F7BE5?style=flat-square)](../../releases/latest)
 [![Android](https://img.shields.io/badge/Android-1.1.0-3DDC84?style=flat-square&logo=android&logoColor=white)](../../releases/latest)
-[![Windows](https://img.shields.io/badge/Windows-1.0.0-0078D4?style=flat-square&logo=windows&logoColor=white)](../../releases/latest)
+[![Windows](https://img.shields.io/badge/Windows-1.2.0-0078D4?style=flat-square&logo=windows&logoColor=white)](../../releases/latest)
 [![license](https://img.shields.io/badge/license-MIT-2F7BE5?style=flat-square)](LICENSE)
 
 > 把 Windows 上的 **YZL2**（WPF / .NET 10 的 Minecraft 启动器）变成两样能直接用的东西：
@@ -55,6 +55,8 @@
 
 > 两个包都**不含 Minecraft 游戏本体**，也不含任何 Mojang 资源文件。
 
+> Windows 端从 `v1.2.0` 起另有一个 **直修版**（`YZL2-PE-DirectPatch-1.2.0-win-x64.zip`）：反编译改全局异常处理后的单文件 exe，双击即用、不需要 `target.txt`。两条路线二选一，区别见 [windows/direct-patch.md](windows/direct-patch.md)。
+
 ## 截图
 
 | 启动页 | 版本管理 |
@@ -79,7 +81,7 @@
 
 ## 下载与安装
 
-### Windows · YZL2 PE 联机版
+### Windows · YZL2 PE 联机版（Hook 方案，1.0.0）
 
 1. 到 [Releases](../../releases/latest) 下载 **`YZL2-PE-Launcher-1.0.0-win-x64.zip`**（轻量版）或 **`YZL2-PE-Launcher-1.0.0-win-x64-full.zip`**（自带 .NET 运行时，免安装运行时，推荐给不确定环境的人）。
 2. 解压到**任意目录**（不要只把 exe 拖出来，它需要同目录的 `YZL2Hook.dll`）。
@@ -92,6 +94,15 @@
 - 没有 `target.txt` / 路径写错时，程序会弹出提示告诉你缺什么，不会静默失败。
 - 修复只发生在**运行时**：原版 `YZL2.exe` 一个字节都不会被改动，删掉本工具即可完全还原。
 - 日志：`%TEMP%\yzl2_hook.log`，可确认补丁是否生效（`resource 'AccentSoft' added to Application.Resources`）。
+
+### Windows · 直修版（1.2.0）
+
+1. 下载 **`YZL2-PE-DirectPatch-1.2.0-win-x64.zip`**，解压得到 `YZL2 PE联机版.exe`。
+2. 双击即可运行，**不需要** `target.txt`，也**不需要** `YZL2Hook.dll`——原程序的启动逻辑、界面、数据目录全部原样。
+3. 需要 **.NET 10 桌面运行时**（框架依赖单文件）。
+4. 想回退：换回原版 exe 即可，游戏数据在 `%AppData%\YZL2Launcher\`，不受影响。
+
+> 这条路线改的是原程序的 `App.xaml.cs`：冷启动首帧偶发的 `DependencyProperty.UnsetValue` 渲染抖动，从「弹窗打断」降级为「只记日志」。原理、校验值与注意事项见 [windows/direct-patch.md](windows/direct-patch.md)。
 
 ### Android · YZL2 横屏移植版
 
@@ -129,6 +140,23 @@ resources["AccentSoft"] = CreateBrush();   // SolidColorBrush #EAF3FF，与 Acce
 - 除非目标程序自身崩溃，钩子出任何问题都会被吞掉，绝不影响宿主进程。
 
 启动器 `windows/launcher/` 只做三件事：读 `target.txt` → 设置 `DOTNET_STARTUP_HOOKS` → 用原参数拉起原程序。
+
+### 另一条路：直修版（1.2.0）
+
+同一个 `UnsetValue`，换一种修法：把原 exe 反编译回可编译工程，只改 `App.xaml.cs` 的全局异常处理——
+消息里带 `UnsetValue` 的 `InvalidOperationException` 只写日志、不弹窗，其余异常照旧弹窗。
+
+冷启动首帧布局时，某个 `Border.Background` 会短暂取到哨兵值，`Border.OnRender()` 抛异常；
+下一帧画刷刷新就恢复正常，界面其实一直是好的，只是被 `DispatcherUnhandledException` 当成致命错误弹了窗。
+直修版把这个「自愈型抖动」降级为日志，代价是原程序被重新打包、不再零侵入。
+
+| | Hook 方案 | 直修版 |
+| --- | --- | --- |
+| 原文件 | 不改 | 已修改重发 |
+| 使用 | 需 dll + `target.txt` | 双击即用 |
+| 原程序更新后 | 可能失效 | 需重新反编译打补丁 |
+
+细节与校验值：[windows/direct-patch.md](windows/direct-patch.md)。
 
 ## Android 版：功能一览
 
@@ -209,7 +237,8 @@ YZL2-PE/
 │   └── README.md                # 更详细的实现说明
 ├── windows/
 │   ├── launcher/                # 修复启动器（读 target.txt → 设 Startup Hook → 拉起原程序）
-│   └── hook/                    # Startup Hook（注入缺失的 AccentSoft 画刷）
+│   ├── hook/                    # Startup Hook（注入缺失的 AccentSoft 画刷）
+│   └── direct-patch.md          # 直修版说明（反编译改全局异常处理，1.2.0）
 └── README.md
 ```
 
@@ -224,7 +253,7 @@ YZL2-PE/
 ## FAQ
 
 **Q：为什么不直接改原程序，而要用 Startup Hook？**
-A：改 BAML 需要重打包，破坏原文件且易被更新覆盖。Hook 只注入一个资源键，零侵入、可随时撤掉。
+A：改 BAML 需要重打包，破坏原文件且易被更新覆盖。Hook 只注入一个资源键，零侵入、可随时撤掉。非要一个「双击即用」的单文件，就用 `v1.2.0` 的**直修版**，代价是确实改动了原程序本身。
 
 **Q：修复后仍然崩？**
 A：看 `%TEMP%\yzl2_hook.log`。没有 `hook active` 说明钩子没加载（`DOTNET_STARTUP_HOOKS` 未被继承或 `YZL2Hook.dll` 缺失）；出现 `Inject failed` 请附上日志开 issue。
@@ -238,7 +267,8 @@ A：都不能。本项目不含游戏本体与 Mojang 资源，按 MIT 仅供学
 ## 免责声明与许可
 
 - 本项目**非官方**产物，与 Mojang Studios、Microsoft、YZL2 原作者均无隶属关系。
-- 仓库**不包含** Minecraft 游戏文件、原始启动器本体或其反编译代码；Android 端仅包含自行绘制的界面素材。
+- 仓库**不包含** Minecraft 游戏文件，也不提供原版启动器的反编译工程或第三方程序集。
+- 直修版（1.2.0）是对原程序的二进制修改再发布，原程序著作权归其作者，此处仅为修复缺陷而分发，请勿二次分发或商用。
 - 「Minecraft」为 Mojang Studios 的商标；请在遵守 Minecraft EULA 的前提下使用。
 - 原版 YZL2 启动器的著作权归其作者所有，本仓库的修复工具与移植代码不主张其权利。
 - 本仓库代码以 **MIT** 许可发布，详见 [LICENSE](LICENSE)。使用风险自负。
